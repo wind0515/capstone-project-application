@@ -1,20 +1,272 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/primary"
-    android:padding="16dp">
+    android:background="#EFEBDD">
 
-    <TextView
-        android:id="@+id/tvDate"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="2024-05-20"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- 標題區塊（已置中） -->
+        <LinearLayout
+            android:id="@+id/titleContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <ImageView
+                android:id="@+id/dogImage"
+                android:layout_width="50dp"
+                android:layout_height="49dp"
+                android:src="@drawable/dog_stretch"
+                android:contentDescription="柴犬圖片" />
+
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-black"
+                android:text="這局換我凱格爾"
+                android:textColor="#000000"
+                android:textSize="24sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textRecordDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2025年5月22日"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <!-- 訓練內容區 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="12dp"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="訓練內容"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:layout_marginBottom="4dp" />
+
+            <!-- 新增訓練按鈕 -->
+            <Button
+                android:id="@+id/buttonAddTraining"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="新增訓練紀錄" />
+
+            <LinearLayout
+                android:id="@+id/manualTrainingList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="8dp"
+                />
+
+            <!-- 訓練紀錄顯示 -->
+            <TextView
+                android:id="@+id/textSelectedTraining"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:id="@+id/trainingButtonContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                />
+        </LinearLayout>
+
+        <!-- 症狀紀錄區 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card_rounded"
+            android:padding="12dp"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="症狀紀錄"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:layout_marginBottom="4dp" />
+
+            <!-- 尿失禁 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="8dp">
+
+                <CheckBox
+                    android:id="@+id/checkboxIncontinence"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="尿失禁"
+                    android:textSize="14sp"
+                    android:buttonTint="@color/dark_brown"/>
+
+                <EditText
+                    android:id="@+id/editIncontinenceTimes"
+                    android:layout_width="60dp"
+                    android:layout_height="wrap_content"
+                    android:hint="次數"
+                    android:textSize="14sp"
+                    android:inputType="number"
+                    android:layout_marginStart="8dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="次"
+                    android:textSize="14sp"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
+
+            <!-- 換護墊 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="4dp">
+
+                <CheckBox
+                    android:id="@+id/checkboxPad"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="換護墊"
+                    android:textSize="14sp"
+                    android:buttonTint="@color/dark_brown"/>
+
+                <EditText
+                    android:id="@+id/editPadTimes"
+                    android:layout_width="60dp"
+                    android:layout_height="wrap_content"
+                    android:hint="次數"
+                    android:textSize="14sp"
+                    android:inputType="number"
+                    android:layout_marginStart="8dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="次"
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
+                    android:layout_marginStart="4dp"/>
+            </LinearLayout>
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <!-- 垂墜感程度 -->
+            <RadioGroup
+                android:orientation="horizontal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:id="@+id/checkboxdrape"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="垂墜感程度"
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
+                    android:buttonTint="@color/dark_brown"/>
+
+                <RadioButton
+                    android:id="@+id/radioNull"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="無"
+                    android:buttonTint="@color/radio_selector"/>
+
+                <RadioButton
+                    android:id="@+id/radioLow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="低"
+                    android:buttonTint="@color/radio_selector"/>
+
+                <RadioButton
+                    android:id="@+id/radioMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="中"
+                    android:buttonTint="@color/radio_selector"/>
+
+                <RadioButton
+                    android:id="@+id/radioHigh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="高"
+                    android:buttonTint="@color/radio_selector"/>
+            </RadioGroup>
+
+            <!-- 出現時間 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="垂墜感出現時間："
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
+                    android:layout_marginEnd="8dp" />
+
+                <EditText
+                    android:id="@+id/editTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:hint="請選擇時間"
+                    android:textSize="16sp"
+                    android:focusable="false"
+                    android:clickable="true"
+                    android:background="@drawable/bg_card_rounded"
+                    android:padding="8dp"
+                    android:textColor="#000000"
+                    android:inputType="none" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 儲存按鈕 -->
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="儲存紀錄"
+            android:layout_marginTop="20dp"
+            android:background="#D8D4CF"
+            android:textColor="@android:color/black"/>
+    </LinearLayout>
+</ScrollView>

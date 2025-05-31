@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-
     <!-- Declare features -->
-    <uses-feature android:name="android.hardware.camera" />
-
-    <!-- Declare permissions -->
+    <uses-feature android:name="android.hardware.camera" /> <!-- Declare permissions -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
@@ -22,17 +19,18 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         tools:ignore="AllowBackup">
-
+        <activity
+            android:name=".Game.Analyze.AnalyzeActivity"
+            android:exported="false" />
         <activity
             android:name=".StartActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-
-        <!-- Main Activity -->
+        </activity> <!-- Main Activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -42,11 +40,9 @@
                 android:name="android.notch_support"
                 android:value="true" />
         </activity>
-
         <activity android:name=".ui.activity.PoseLandmarkerActivity" />
-        <activity android:name=".ui.activity.AnimalSelectionActivity" />
-        <activity android:name=".game.GameActivity" />
-
+        <activity android:name=".Game.Animal.AnimalSelectionActivity" />
+        <activity android:name=".Game.Main.GameActivity" />
     </application>
 
 </manifest>

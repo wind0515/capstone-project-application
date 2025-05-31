@@ -52,7 +52,7 @@ class PoseLandmarkerHelper(
     fun setupPoseLandmarker() {
         // Set general pose landmarker options
         val baseOptionBuilder = BaseOptions.builder()
-        baseOptionBuilder.setDelegate(Delegate.GPU)
+        baseOptionBuilder.setDelegate(Delegate.CPU)
         val modelName = "pose_landmarker_full.task"
         // Use the specified hardware for running the model. Default to CPU
         /*when (currentDelegate) {

@@ -17,17 +17,16 @@ object CalendarUtils {
 
     fun setupCalendar(
         calendarView: CalendarView,
+        startMonth: YearMonth,
+        endMonth: YearMonth,
         onMonthScroll: ((yearMonth: YearMonth) -> Unit),
         onDateClick: ((LocalDate) -> Unit),
         shouldShowDot: (LocalDate) -> Boolean
     ) {
-        val today = LocalDate.now()
-        val startMonth = today.minusMonths(1).yearMonth
-        val endMonth = today.plusMonths(1).yearMonth
         val daysOfWeek = daysOfWeek()
 
         calendarView.setup(startMonth, endMonth, daysOfWeek.first())
-        calendarView.scrollToMonth(today.yearMonth)
+        calendarView.scrollToMonth(LocalDate.now().yearMonth)
 
         calendarView.monthScrollListener = {
             onMonthScroll(it.yearMonth)

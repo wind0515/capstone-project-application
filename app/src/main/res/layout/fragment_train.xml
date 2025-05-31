@@ -34,7 +34,7 @@
             android:text="@string/main_title"
             android:textSize="24sp"
             android:textColor="#000000"
-            android:fontFamily="@font/custom_font" />
+            android:fontFamily="sans-serif-black" />
     </LinearLayout>
 
     <!-- 有壓力感測器按鈕 -->
@@ -70,31 +70,5 @@
         app:layout_constraintTop_toBottomOf="@+id/buttonHaveSensor"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- 購買連結 -->
-    <TextView
-        android:id="@+id/purchaseLink"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/train_text1"
-        android:textSize="16sp"
-        android:textColor="#000000"
-        app:layout_constraintTop_toBottomOf="@+id/buttonNoSensor"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginTop="16dp"
-        android:layout_marginStart="40dp" />
-
-    <TextView
-        android:id="@+id/purchaseUrl"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/train_text2"
-        android:textColor="@color/link_blue"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:autoLink="web"
-        app:layout_constraintTop_toTopOf="@+id/purchaseLink"
-        app:layout_constraintStart_toEndOf="@+id/purchaseLink"
-        android:layout_marginStart="4dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

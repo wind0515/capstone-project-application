@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -48,36 +49,50 @@ class HomeFragment : Fragment() {
                 cachedDots.addAll(dates)
 
                 binding.calendarView.post {
+                    val currentMonth = YearMonth.now()
+                    val startMonth = currentMonth.minusYears(100)
+                    val endMonth = currentMonth.plusYears(100)
+
                     CalendarUtils.setupCalendar(
                         calendarView = binding.calendarView,
+                        startMonth = startMonth,
+                        endMonth = endMonth,
                         onMonthScroll = { yearMonth ->
                             val formatter = DateTimeFormatter.ofPattern("yyyy年M月", Locale.getDefault())
                             binding.textCurrentMonth.text = yearMonth.format(formatter)
                         },
-                        onDateClick = { /* 不處理點擊日期 */ },
-                        shouldShowDot = { date -> cachedDots.contains(date) }
+                        onDateClick = { date ->
+                            val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.getDefault())
+                            val dateStr = date.format(formatter)
+
+                            val recordFragment = RecordFragment().apply {
+                                arguments = Bundle().apply {
+                                    putString("record_date", dateStr)
+                                }
+                            }
+
+                            parentFragmentManager.beginTransaction()
+                                .replace(R.id.fragmentContainer, recordFragment)
+                                .addToBackStack(null)
+                                .commit()
+                        },
+                        shouldShowDot = { date -> cachedDots.contains(date)
+                        }
                     )
 
-                    updateCalendarDots(YearMonth.now())
+                    updateCalendarDots(currentMonth)
                 }
 
                 binding.btnWhatIsKegel.setOnClickListener {
                     parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragmentContainer   , FragmentWhatIsKegel())
-                        .addToBackStack(null)
-                        .commit()
-                }
-
-                binding.btnKegelBenefits.setOnClickListener {
-                    parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragmentContainer   , FragmentKegelBenefits())
+                        .replace(R.id.fragmentContainer, FragmentWhatIsKegel())
                         .addToBackStack(null)
                         .commit()
                 }
 
                 binding.btnHowToKegel.setOnClickListener {
                     parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragmentContainer   , FragmentHowToKegel())
+                        .replace(R.id.fragmentContainer, FragmentHowToKegel())
                         .addToBackStack(null)
                         .commit()
                 }
@@ -104,6 +119,16 @@ class HomeFragment : Fragment() {
                             .setPositiveButton("OK", null)
                             .show()
                     }
+                }
+
+                binding.btnPrevMonth.setOnClickListener {
+                    val prevMonth = binding.calendarView.findFirstVisibleMonth()?.yearMonth?.minusMonths(1)
+                    prevMonth?.let { binding.calendarView.scrollToMonth(it) }
+                }
+
+                binding.btnNextMonth.setOnClickListener {
+                    val nextMonth = binding.calendarView.findFirstVisibleMonth()?.yearMonth?.plusMonths(1)
+                    nextMonth?.let { binding.calendarView.scrollToMonth(it) }
                 }
             }
         }

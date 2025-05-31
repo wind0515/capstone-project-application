@@ -31,7 +31,7 @@
             android:text="@string/main_title"
             android:textSize="24sp"
             android:textColor="#000000"
-            android:fontFamily="@font/custom_font" />
+            android:fontFamily="sans-serif-black" />
     </LinearLayout>
 
     <TextView
@@ -39,10 +39,11 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:text="收縮肛門與會陰肌肉，持續3~5秒後放鬆，再重複多次，每日訓練3~4次。"
-        android:textSize="18sp"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="　　凱格爾運動訓練時，先找到骨盆底肌肉，然後透過收縮與放鬆增強肌肉力量，每天做3～4次，做的次數逐漸增加達到穩定狀態，鍛鍊時可以每天換不同姿勢以躺著、坐著或站著練習輪替。"
+        android:textSize="20dp"
+        android:lineSpacingExtra="8dp"
         android:textColor="#000000"
         app:layout_constraintTop_toBottomOf="@id/titleContainer"
         app:layout_constraintStart_toStartOf="parent"

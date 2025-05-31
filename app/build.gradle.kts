@@ -22,6 +22,8 @@ android {
         }
     }
 
+    sourceSets["main"].java.srcDir("kotlin+java")
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -45,12 +47,21 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.1"
     }
+    buildFeatures {
+        viewBinding = true
+    }
 
 }
 
 dependencies {
 
+    implementation("com.google.code.gson:gson:2.10.1")
+
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
     kapt("com.github.bumptech.glide:compiler:4.16.0")
 
     // https://mvnrepository.com/artifact/com.kizitonwose.calendar/view

@@ -15,4 +15,5 @@
     <color name="mp_color_secondary_variant">#F9AB00</color>
     <color name="mp_color_error">#B00020</color>
     <color name="link_blue">#FF03DAC5</color>
+    <color name="dark_brown">#5D4037</color>
 </resources>

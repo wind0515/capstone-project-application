@@ -34,18 +34,19 @@
             android:text="@string/main_title"
             android:textSize="24sp"
             android:textColor="#000000"
-            android:fontFamily="@font/custom_font" />
+            android:fontFamily="sans-serif-black" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/textKegelIntro"
+        android:id="@+id/textKegelIntro1"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:text="凱格爾運動是一種鍛鍊骨盆底肌的運動..."
-        android:textSize="18sp"
+        android:layout_marginStart="32dp"
+        android:layout_marginEnd="32dp"
+        android:text="　　凱格爾運動主要為訓練骨盆底肌，透過每天數次收縮與放鬆肌肉群，增強肌肉運動強度，以達到預防及改善尿失禁等問題，採用物理復健方式治療尿失禁，提升生活品質並可以自在的外出活動。\n　　透過凱格爾運動的鍛鍊，可以強化肌肉預防或改善尿失禁、子宮脫垂等問題，以物理性訓練、排除侵入性，幫助你控制好排尿功能，同時可以在家自在做，或是聽音樂輕鬆做。"
+        android:textSize="20dp"
+        android:lineSpacingExtra="8dp"
         android:textColor="#000000"
         app:layout_constraintTop_toBottomOf="@id/titleContainer"
         app:layout_constraintStart_toStartOf="parent"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 選取時：深咖啡色 -->
+    <item android:color="#5D4037" android:state_checked="true" />
+    <!-- 未選取時：黑色 -->
+    <item android:color="#000000" />
+</selector>

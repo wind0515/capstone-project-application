@@ -1,9 +1,7 @@
 package com.example.myapplication.poselandmarker
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
+import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -14,17 +12,22 @@ import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
 import kotlin.math.max
 import kotlin.math.min
+import android.util.Log
 
-class OverlayView(context: Context?, attrs: AttributeSet?) :
-    View(context, attrs) {
+class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs) {
 
     private var results: PoseLandmarkerResult? = null
     private var pointPaint = Paint()
     private var linePaint = Paint()
+    private var textPaint = Paint()
 
     private var scaleFactor: Float = 1f
     private var imageWidth: Int = 1
     private var imageHeight: Int = 1
+
+    private var tooHighCount = 0
+    private var tooLowCount = 0
+    private val countThreshold = 3
 
     init {
         initPaints()
@@ -39,61 +42,143 @@ class OverlayView(context: Context?, attrs: AttributeSet?) :
     }
 
     private fun initPaints() {
-        linePaint.color =
-            ContextCompat.getColor(context!!, R.color.mp_color_primary)
-        linePaint.strokeWidth = LANDMARK_STROKE_WIDTH
+        linePaint.color = Color.GREEN
+        linePaint.strokeWidth = 10f
         linePaint.style = Paint.Style.STROKE
 
         pointPaint.color = Color.YELLOW
-        pointPaint.strokeWidth = LANDMARK_STROKE_WIDTH
+        pointPaint.strokeWidth = 15f
         pointPaint.style = Paint.Style.FILL
+
+        textPaint.color = Color.WHITE
+        textPaint.textSize = 36f
+        textPaint.style = Paint.Style.FILL
     }
 
     override fun draw(canvas: Canvas) {
-        super.draw(canvas)
-        results?.let { poseLandmarkerResult ->
-            for(landmark in poseLandmarkerResult.landmarks()) {
-                for(normalizedLandmark in landmark) {
-                    canvas.drawPoint(
-                        normalizedLandmark.x() * imageWidth * scaleFactor,
-                        normalizedLandmark.y() * imageHeight * scaleFactor,
-                        pointPaint
+                super.draw(canvas)
+
+        results?.let { poseResult ->
+            for (landmarks in poseResult.landmarks()) {
+
+                val imageLandmark = { index: Int ->
+                    Triple(
+                        landmarks[index].x() * imageWidth,
+                        landmarks[index].y() * imageHeight,
+                        landmarks[index].z() * imageWidth
                     )
                 }
 
+                // 畫點 + 序號
+                for ((index, lm) in landmarks.withIndex()) {
+                    val x = lm.x() * imageWidth * scaleFactor
+                    val y = lm.y() * imageHeight * scaleFactor
+                    canvas.drawPoint(x, y, pointPaint)
+                    canvas.drawText("$index", x + 10f, y + 10f, textPaint)
+                }
+
+                // 畫線
                 PoseLandmarker.POSE_LANDMARKS.forEach {
+                    val start = landmarks[it!!.start()]
+                    val end = landmarks[it.end()]
                     canvas.drawLine(
-                        poseLandmarkerResult.landmarks().get(0).get(it!!.start()).x() * imageWidth * scaleFactor,
-                        poseLandmarkerResult.landmarks().get(0).get(it.start()).y() * imageHeight * scaleFactor,
-                        poseLandmarkerResult.landmarks().get(0).get(it.end()).x() * imageWidth * scaleFactor,
-                        poseLandmarkerResult.landmarks().get(0).get(it.end()).y() * imageHeight * scaleFactor,
-                        linePaint)
+                        start.x() * imageWidth * scaleFactor,
+                        start.y() * imageHeight * scaleFactor,
+                        end.x() * imageWidth * scaleFactor,
+                        end.y() * imageHeight * scaleFactor,
+                        linePaint
+                    )
                 }
 
-                val leftHip = Triple(landmark[23].x() * imageWidth, landmark[23].y() * imageHeight,landmark[23].z() * imageWidth)   // 左臀
-                val leftKnee = Triple(landmark[25].x() * imageWidth, landmark[25].y() * imageHeight,landmark[25].z() * imageWidth) // 左膝
-                val leftAnkle = Triple(landmark[27].x() * imageWidth, landmark[27].y() * imageHeight,landmark[27].z() * imageWidth) // 左腳踝
+                // --------- 判斷膝蓋角度 ----------
+                val leftHip = imageLandmark(23)
+                val leftKnee = imageLandmark(25)
+                val leftAnkle = imageLandmark(27)
 
-                val rightHip = Triple(landmark[24].x() * imageWidth, landmark[24].y() * imageHeight,landmark[24].z() * imageWidth)   // 右臀
-                val rightKnee = Triple(landmark[26].x() * imageWidth, landmark[26].y() * imageHeight,landmark[26].z() * imageWidth) // 右膝
-                val rightAnkle = Triple(landmark[28].x() * imageWidth, landmark[28].y() * imageHeight,landmark[28].z() * imageWidth) // 右腳踝
+                val rightHip = imageLandmark(24)
+                val rightKnee = imageLandmark(26)
+                val rightAnkle = imageLandmark(28)
 
-                // 計算膝蓋角度
-                val leftKneeAngle = AngleCalculator.calculateAngle(leftHip, leftKnee, leftAnkle)
-                val rightKneeAngle = AngleCalculator.calculateAngle(rightHip, rightKnee, rightAnkle)
+                if (leftKnee.second > leftHip.second && rightKnee.second > rightHip.second) {
+                    val leftAngle = AngleCalculator.calculateAngle(leftHip, leftKnee, leftAnkle)
+                    val rightAngle = AngleCalculator.calculateAngle(rightHip, rightKnee, rightAnkle)
 
-                // 設定繪製文字的 Paint（字體顏色、大小等）
-                val textPaint = Paint().apply {
-                    color = Color.WHITE
-                    textSize = 50f
-                    textAlign = Paint.Align.LEFT
+                    canvas.drawText("左膝角度: %.1f°".format(leftAngle), 20f, 100f, textPaint)
+                    canvas.drawText("右膝角度: %.1f°".format(rightAngle), 20f, 160f, textPaint)
                 }
 
-                // 固定顯示在左上角 (20, 60) 和 (20, 120)
-                canvas.drawText("左膝角度: %.1f°".format(leftKneeAngle), 20f, 180f, textPaint)
-                canvas.drawText("右膝角度: %.1f°".format(rightKneeAngle), 20f, 240f, textPaint)
+                // --------- 判斷核心（屁股過高） ----------
+                val leftShoulder = imageLandmark(11)
+                val rightShoulder = imageLandmark(12)
+
+                val leftCoreAngle = AngleCalculator.calculateAngle(leftShoulder, leftHip, leftKnee)
+                val rightCoreAngle = AngleCalculator.calculateAngle(rightShoulder, rightHip, rightKnee)
+
+                // 判斷哪一側靠近鏡頭（Z 值較小）
+                val useLeft = leftHip.third < rightHip.third
+
+                // 根據靠近鏡頭那一側選角度
+                val coreAngle = if (useLeft)
+                    AngleCalculator.calculateAngle(leftShoulder, leftHip, leftKnee)
+                else
+                    AngleCalculator.calculateAngle(rightShoulder, rightHip, rightKnee)
+
+
+                val warningPaint = Paint().apply {
+                    color = Color.RED
+                    textSize = 60f
+                    textAlign = Paint.Align.CENTER
+                    isFakeBoldText = true
+                }
+
+                val shoulderX = (if (useLeft) leftShoulder.first else rightShoulder.first) * scaleFactor
+                val kneeX = (if (useLeft) leftKnee.first else rightKnee.first) * scaleFactor
+                val hipX = (if (useLeft) leftHip.first else rightHip.first) * scaleFactor
+
+                val shoulderY = (if (useLeft) leftShoulder.second else rightShoulder.second) * scaleFactor
+                val kneeY = (if (useLeft) leftKnee.second else rightKnee.second) * scaleFactor
+                val hipY = (if (useLeft) leftHip.second else rightHip.second) * scaleFactor
+
+                val t = if (kneeX != shoulderX) (hipX - shoulderX) / (kneeX - shoulderX) else 0.5f
+                val clampedT = t.coerceIn(0f, 1f)
+                val expectedHipY = shoulderY + clampedT * (kneeY - shoulderY)
+
+                val noseY = imageLandmark(0).second * imageHeight * scaleFactor
+                val ankleY = ((imageLandmark(27).second + imageLandmark(28).second) / 2f) * imageHeight * scaleFactor
+                val isUpsideDown = noseY > ankleY
+
+                val hipAboveLine = hipY < expectedHipY
+                val isHipTooHigh = if (isUpsideDown) !hipAboveLine else hipAboveLine
+
+                canvas.drawText("hipY: %.1f".format(hipY), 20f, 420f, textPaint)
+                canvas.drawText("expectedHipY: %.1f".format(expectedHipY), 20f, 460f, textPaint)
+                canvas.drawText("isUpsideDown: $isUpsideDown", 20f, 500f, textPaint)
+
+                if (isHipTooHigh) {
+                    tooHighCount++
+                    tooLowCount = 0
+                } else if (coreAngle < 150) {
+                    tooLowCount++
+                    tooHighCount = 0
+                } else {
+                    tooHighCount = 0
+                    tooLowCount = 0
+                }
+
+                if (tooLowCount >= countThreshold) {
+                    canvas.drawText("請再抬高臀部，收緊核心", (width / 2).toFloat(), 240f, warningPaint)
+                } else if (tooHighCount >= countThreshold) {
+                    canvas.drawText("臀部過高，請放低一些並收緊核心", (width / 2).toFloat(), 240f, warningPaint)
+                }
+
+                canvas.drawText("使用側: ${if (useLeft) "左側" else "右側"}", 20f, 260f, textPaint)
+                canvas.drawText("核心角度: %.1f°".format(coreAngle), 20f, 300f, textPaint)
+
+                canvas.drawText("左核心角度: %.1f°".format(leftCoreAngle), 20f, 340f, textPaint)
+                canvas.drawText("右核心角度: %.1f°".format(rightCoreAngle), 20f, 380f, textPaint)
             }
         }
+        Log.d("OverlayDebug", "Landmark count: ${results?.landmarks()?.firstOrNull()?.size ?: 0}")
     }
 
     fun setResults(
@@ -103,26 +188,22 @@ class OverlayView(context: Context?, attrs: AttributeSet?) :
         runningMode: RunningMode = RunningMode.IMAGE
     ) {
         results = poseLandmarkerResults
-
         this.imageHeight = imageHeight
         this.imageWidth = imageWidth
 
         scaleFactor = when (runningMode) {
-            RunningMode.IMAGE,
-            RunningMode.VIDEO -> {
+            RunningMode.IMAGE, RunningMode.VIDEO -> {
                 min(width * 1f / imageWidth, height * 1f / imageHeight)
             }
             RunningMode.LIVE_STREAM -> {
-                // PreviewView is in FILL_START mode. So we need to scale up the
-                // landmarks to match with the size that the captured images will be
-                // displayed.
                 max(width * 1f / imageWidth, height * 1f / imageHeight)
             }
         }
         invalidate()
+        Log.d("OverlayDebug", ">> setResults called")
     }
 
     companion object {
-        private const val LANDMARK_STROKE_WIDTH = 12F
+        private const val LANDMARK_STROKE_WIDTH = 12f
     }
 }

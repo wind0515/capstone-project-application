@@ -30,4 +30,14 @@
             app:popUpToInclusive="true" />
     </fragment>
 
+    <fragment
+        android:id="@+id/analyzeFragment"
+        android:name="com.example.myapplication.Game.Analyze.AnalyzeFragment"
+        android:label="AnalyzeFragment" >
+        <argument
+            android:name="pressureData"
+            app:argType="float[]"
+            app:nullable="false"/>
+    </fragment>
+
 </navigation>

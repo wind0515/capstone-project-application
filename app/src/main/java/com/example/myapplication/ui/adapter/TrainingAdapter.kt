@@ -7,7 +7,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.R
-import com.example.myapplication.model.TrainingRecord
+import com.example.myapplication.Game.Model.TrainingRecord
 
 class TrainingAdapter(
     private val records: List<TrainingRecord>,

@@ -11,9 +11,13 @@ import android.content.Intent
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.example.myapplication.Game.Animal.AnimalSelectionActivity
 import com.example.myapplication.databinding.FragmentBluetoothConnectBinding
 import java.io.IOException
 import java.util.*
+import com.example.myapplication.utils.BluetoothSocketProvider
+
+
 
 class BluetoothConnectFragment : Fragment() {
 
@@ -100,12 +104,13 @@ class BluetoothConnectFragment : Fragment() {
                         socket.connect()
                         bluetoothAdapter?.cancelDiscovery()
                         _binding?.loadingText?.text = "連接成功！"
+                        BluetoothSocketProvider.socket = socket
                         // 連線成功後顯示按鈕
                         _binding?.startGameButton?.visibility = View.VISIBLE
 
                         // 設定按鈕點擊事件
                         _binding?.startGameButton?.setOnClickListener {
-                            val intent = Intent(requireContext(), com.example.myapplication.ui.activity.AnimalSelectionActivity::class.java)
+                            val intent = Intent(requireContext(), AnimalSelectionActivity::class.java)
                             startActivity(intent)
                             activity?.finish()
                         }
