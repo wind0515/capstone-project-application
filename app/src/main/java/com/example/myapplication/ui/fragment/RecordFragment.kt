@@ -66,7 +66,6 @@ class RecordFragment : Fragment() {
             binding.saveButton.text = "儲存"
         }
 
-        setupSymptomInputs()
         loadTrainingRecords(currentDateStr)
 
         binding.saveButton.setOnClickListener {
@@ -157,7 +156,19 @@ class RecordFragment : Fragment() {
             }
         }
 
-        // 新增新的 manualRecords
+        // ✅ 儲存症狀資料（即使沒有新增訓練紀錄）
+        val symptomRecord = JSONObject().apply {
+            put("title", "症狀紀錄")
+            put("duration", "0")
+            put("incontinence", if (incontinenceChecked) incontinenceTimes else "0")
+            put("pad", if (padChecked) padTimes else "0")
+            put("severity", severity)
+            put("time", time)
+            put("source", "manual")
+        }
+        filteredArray.put(symptomRecord)
+
+        // ✅ 再加入其他手動訓練資料
         for ((title, duration) in manualRecords) {
             val newRecord = JSONObject().apply {
                 put("title", title)
@@ -166,7 +177,6 @@ class RecordFragment : Fragment() {
                 put("pad", if (padChecked) padTimes else "0")
                 put("severity", severity)
                 put("time", time)
-                put("feeling", selectedFeeling)
                 put("source", "manual")
             }
             filteredArray.put(newRecord)
@@ -190,6 +200,8 @@ class RecordFragment : Fragment() {
                 JSONArray()
             }
 
+            var restoredSymptom = false
+
             for (i in 0 until jsonArray.length()) {
                 val item = jsonArray.getJSONObject(i)
                 val title = item.optString("title")
@@ -197,18 +209,31 @@ class RecordFragment : Fragment() {
                 val source = item.optString("source")
 
                 if (source == "manual") {
-                    // 顯示文字紀錄
-                    manualRecords.add(Pair(title, duration))
-                    val trainingText = TextView(requireContext()).apply {
-                        text = "$title $duration 分鐘"
-                        setTextColor(Color.BLACK)
-                        textSize = 16f
+                    if (title == "症狀紀錄") {
+                        // 還原 summary 文字
+                        val incontinence = item.optString("incontinence")
+                        val pad = item.optString("pad")
+                        val severity = item.optString("severity")
+                        val time = item.optString("time")
+
+                        val summary = buildString {
+                            append("上次紀錄：\n")
+                            append("尿失禁：${if (incontinence.isNotBlank() && incontinence != "0") "$incontinence 次" else "未紀錄"}\n")
+                            append("換護墊：${if (pad.isNotBlank() && pad != "0") "$pad 次" else "未紀錄"}\n")
+                            append("程度：${if (severity.isNotBlank()) severity else "未紀錄"}\n")
+                            append("時間：${if (time.isNotBlank()) time else "未紀錄"}")
+                        }
+                        binding.lastRecordSummary.text = summary
+                    } else {
+                        // 這裡才是一般訓練記錄
+                        manualRecords.add(Pair(title, duration))
+                        val trainingText = TextView(requireContext()).apply {
+                            text = "$title $duration 分鐘"
+                            setTextColor(Color.BLACK)
+                            textSize = 16f
+                        }
+                        listLayout.addView(trainingText)
                     }
-                    listLayout.addView(trainingText)
-                } else {
-                    // 顯示按鈕（自動訓練）
-                    val button = createTrainingButton(title, item)
-                    layout.addView(button)
                 }
             }
         }

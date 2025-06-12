@@ -7,10 +7,10 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.R
-import com.example.myapplication.Game.Model.TrainingRecord
+import kotlin.Pair
 
 class TrainingAdapter(
-    private val records: List<TrainingRecord>,
+    private val records: List<Pair<String, String>>,
     private val onDeleteClick: (Int) -> Unit
 ) : RecyclerView.Adapter<TrainingAdapter.ViewHolder>() {
 

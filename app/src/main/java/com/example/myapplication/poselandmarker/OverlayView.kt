@@ -13,6 +13,9 @@ import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
 import kotlin.math.max
 import kotlin.math.min
 import android.util.Log
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 
 class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs) {
 
@@ -28,6 +31,9 @@ class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs
     private var tooHighCount = 0
     private var tooLowCount = 0
     private val countThreshold = 3
+
+    private var mediaPlayer: MediaPlayer? = null
+    private var lastPlayTime = 0L
 
     init {
         initPaints()
@@ -53,6 +59,18 @@ class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs
         textPaint.color = Color.WHITE
         textPaint.textSize = 36f
         textPaint.style = Paint.Style.FILL
+    }
+
+    private fun playSoundDelayed(context: Context, resId: Int, delayMillis: Long = 2000) {
+        val now = System.currentTimeMillis()
+        if (now - lastPlayTime < 4000) return  // 避免短時間重複播放
+
+        lastPlayTime = now
+        Handler(Looper.getMainLooper()).postDelayed({
+            mediaPlayer?.release()
+            mediaPlayer = MediaPlayer.create(context, resId)
+            mediaPlayer?.start()
+        }, delayMillis)
     }
 
     override fun draw(canvas: Canvas) {
@@ -167,8 +185,10 @@ class OverlayView(context: Context?, attrs: AttributeSet?) : View(context, attrs
 
                 if (tooLowCount >= countThreshold) {
                     canvas.drawText("請再抬高臀部，收緊核心", (width / 2).toFloat(), 240f, warningPaint)
+                    playSoundDelayed(context, R.raw.mediapipedown)  // ⬅ 播放下音檔
                 } else if (tooHighCount >= countThreshold) {
                     canvas.drawText("臀部過高，請放低一些並收緊核心", (width / 2).toFloat(), 240f, warningPaint)
+                    playSoundDelayed(context, R.raw.mediapipehigh)  // ⬅ 播放高音檔
                 }
 
                 canvas.drawText("使用側: ${if (useLeft) "左側" else "右側"}", 20f, 260f, textPaint)
